@@ -378,6 +378,9 @@ input:disabled,textarea:disabled,select:disabled{background:var(--panel);color:v
 .pcard .r{display:flex;justify-content:space-between;gap:12px}.pcard .r span{color:#6b6070}
 .pbadge{justify-self:start;font-weight:800;font-size:14px;border-radius:999px;padding:5px 12px;background:#fff3dc;color:#a15c00}.pbadge.ok{background:#e2f4e8;color:#1d7a46}
 #pren input[type=text],#pren input[type=tel]{font-size:16px;background:#fff;border:1.5px solid rgba(0,0,0,.12);border-radius:10px;padding:11px 12px;width:100%;color:inherit}
+@media(max-width:999px){.app.pan .stage{display:none}}
+.solo-tel{display:none}
+@media(max-width:999px){.solo-tel{display:flex}}
 .simula{border:1.5px dashed var(--line);border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:14px;color:var(--soft)}
 .sez{border:1px solid var(--line);border-radius:14px;background:var(--panel)}
 .sez summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
@@ -763,10 +766,10 @@ function view() {
   const v = $("view");
   if (S.mode === "pannello") {
     const y = $("side").scrollTop, wy = window.scrollY;
-    $("steps").hidden = true; v.innerHTML = pannello() + '<input type="file" id="file" accept="image/*" hidden>'; $("nav").hidden = S.tab !== "vetrina" && !S.dirty; $("stage").classList.toggle("small", S.tab !== "vetrina"); document.querySelector(".app").classList.toggle("wide", S.tab !== "vetrina"); $("mtoggle").textContent = S.tab !== "vetrina" ? "Mostra anteprima" : "Riduci anteprima"; $("back").style.display = "none"; salvaBtn(); bindPannello(); bindFile();
+    $("steps").hidden = true; v.innerHTML = pannello() + '<input type="file" id="file" accept="image/*" hidden>'; $("nav").hidden = S.tab !== "vetrina" && !S.dirty; $("stage").classList.toggle("small", S.tab !== "vetrina"); document.querySelector(".app").classList.toggle("wide", S.tab !== "vetrina"); document.querySelector(".app").classList.add("pan"); $("mtoggle").textContent = S.tab !== "vetrina" ? "Mostra anteprima" : "Riduci anteprima"; $("back").style.display = "none"; salvaBtn(); bindPannello(); bindFile();
     $("side").scrollTop = y; window.scrollTo(0, wy); return;
   }
-  document.querySelector(".app").classList.remove("wide");
+  document.querySelector(".app").classList.remove("wide", "pan");
   $("steps").hidden = false; $("back").style.display = "";
   if (S.fatto) { v.innerHTML = fatto(); $("nav").hidden = true; bindDone(); return; }
   $("nav").hidden = false;
@@ -1268,7 +1271,7 @@ function vetrina() {
     "<b>Oppure ogni colore a mano</b>" + '<div class="cols">' + COLORI.map(([k, l]) => '<label class="col"><input type="color" data-c="' + k + '" value="' + c[k] + '"><span>' + l + "</span></label>").join("") + "</div>" +
     '<label class="f">Carattere dei titoli<select data-k="font">' + Object.keys(FONTNOMI).map((k) => '<option value="' + k + '"' + (S.font === k ? " selected" : "") + ">" + FONTNOMI[k] + "</option>").join("") + "</select></label>" +
     "<b>Dettagli</b>" + fC("Angoli arrotondati", "opts.roundSoft") + fC("Ombre morbide", "opts.shadow") + fC("Etichette piene", "opts.chipsFilled") + fC("Testata staccata dal bordo", "opts.heroDetached"), "8 stili, colori a mano")  : "");
-  return '<p class="lead">Ogni modifica la vedi subito nel telefono. Quando sei soddisfatto premi <b>Salva e pubblica</b>.</p><div class="sect">Le cose di tutti i giorni</div>' +
+  return '<p class="lead">Cambia quello che vuoi: quando sei soddisfatto premi <b>Salva e pubblica</b>.</p><a class="btn ghost solo-tel" href="#vetrina" style="justify-content:center;text-decoration:none">Guarda la vetrina ↗</a><div class="sect">Le cose di tutti i giorni</div>' +
   sez("servizi", "Servizi, prezzi e durate",
     fSeg("Come mostrare il listino", "svcMode", [["open", "Tutto aperto"], ["pages", "Una pagina per gruppo"]]) +
     S.svc.map((g, gi) => '<div class="card grp"><div class="gh"><input type="text" data-k="svc.' + gi + '.g" value="' + esc(g.g) + '" aria-label="Nome del gruppo"><button type="button" class="x" data-delg="' + gi + '" aria-label="Elimina gruppo">×</button></div>' +
